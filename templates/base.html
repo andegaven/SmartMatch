@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SmartMatch{% endblock %}</title>
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/site.css' %}" rel="stylesheet">
+</head>
+<body>
+<header class="site-header border-bottom">
+    <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="Основная навигация">
+        <a class="navbar-brand fw-bold" href="{% url 'workspace' %}">SmartMatch</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'workspace' %}"{% if request.resolver_match.url_name == 'workspace' %} aria-current="page"{% endif %}>Анализ</a>
+            <a href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}>История</a>
+            <form class="ms-auto" method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Войти</a>
+            <a href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+    </nav>
+</header>
+<main class="container page-content py-4 py-md-5">
+    {% for message in messages %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

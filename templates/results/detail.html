@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}Результат · SmartMatch{% endblock %}
+{% block content %}
+<h1 class="h2">{{ result.get_analysis_type_display }}</h1>
+<p class="text-body-secondary mb-4">{{ result.get_mode_display }} · {{ result.created_at|date:"d.m.Y H:i" }}</p>
+{% if result.match_percentage != None %}
+    <section class="card result-overview p-3 p-md-4 mb-3">
+        <div class="score-ring" style="--score: {{ result.match_percentage|unlocalize }}%" role="img" aria-label="Соответствие требованиям {{ result.match_percentage }}%">
+            <span aria-hidden="true">{{ result.match_percentage }}%</span>
+        </div>
+        <div>
+            <h2 class="h5">Общая оценка</h2>
+            <p class="document-text mb-2">{{ result.summary }}</p>
+            <p class="text-body-secondary small mb-0">Оценка носит рекомендательный характер и не определяет профессиональную пригодность кандидата.</p>
+        </div>
+    </section>
+    <section class="card overflow-hidden mb-3">
+        <h2 class="h5 p-3 mb-0">Требования вакансии</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Оценки требований">
+        <table class="table mb-0">
+            <thead><tr>
+                <th scope="col">Требование</th><th scope="col">Категория</th>
+                <th scope="col">Статус</th><th scope="col">Пояснение</th>
+            </tr></thead>
+            <tbody>
+            {% for row in result.requirements.all %}
+                <tr>
+                    <td>{{ row.requirement }}</td><td>{{ row.get_category_display }}</td>
+                    <td><span class="assessment assessment-{{ row.status }}">{{ row.get_status_display }}</span></td><td>{{ row.explanation }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </section>
+{% else %}
+    {% with report=result.quality_report %}
+        <section class="card p-3 p-md-4 mb-3">
+            <h2 class="h5">Общая оценка</h2>
+            <p class="document-text mb-0">{{ report.summary }}</p>
+        </section>
+        <section class="card p-3 p-md-4 mb-3">
+            <h2 class="h5">Выявленные недостатки</h2>
+            {% if report.issues %}
+                <ul class="mb-0">
+                    {% for issue in report.issues %}<li class="document-text">{{ issue }}</li>{% endfor %}
+                </ul>
+            {% elif report.structured %}
+                <p class="mb-0 text-body-secondary">Существенных недостатков не выявлено.</p>
+            {% else %}
+                <p class="mb-0 text-body-secondary">В этом отчёте недостатки отдельно не записаны.</p>
+            {% endif %}
+        </section>
+        <section class="card p-3 p-md-4 mb-3">
+            <h2 class="h5">Рекомендации</h2>
+            {% if report.recommendations %}
+                <ul class="mb-0">
+                    {% for recommendation in report.recommendations %}<li class="document-text">{{ recommendation }}</li>{% endfor %}
+                </ul>
+            {% else %}
+                <p class="mb-0 text-body-secondary">Рекомендаций нет.</p>
+            {% endif %}
+        </section>
+    {% endwith %}
+{% endif %}
+{% if result.resume_text %}
+    <details class="mb-3"><summary>Исходный текст резюме</summary><p class="document-text mt-2">{{ result.resume_text }}</p></details>
+{% endif %}
+{% if result.vacancy_text %}
+    <details class="mb-3"><summary>Исходный текст вакансии</summary><p class="document-text mt-2">{{ result.vacancy_text }}</p></details>
+{% endif %}
+<div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+    <a class="btn btn-primary" href="{% url 'workspace' %}?type={{ result.analysis_type }}">Новый анализ</a>
+    <a class="btn btn-outline-primary" href="{% url 'history' %}">К истории</a>
+    <form method="post" action="{% url 'result_delete' result.pk %}" class="ms-md-auto">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">Удалить результат</button>
+    </form>
+</div>
+{% endblock %}

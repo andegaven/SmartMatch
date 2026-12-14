@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Вход · SmartMatch{% endblock %}
+{% block content %}
+<section class="card p-4 mx-auto col-md-7 col-lg-5">
+    <h1 class="h3 mb-4">Вход в аккаунт</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include "fields.html" %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}История · SmartMatch{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">История анализа</h1>
+<form method="get" class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+    {% include "fields.html" %}
+    <button type="submit" class="btn btn-outline-primary align-self-center">Применить фильтры</button>
+</form>
+{% if results %}
+    <div class="list-group">
+        {% for result in results %}
+            <a class="list-group-item list-group-item-action" href="{% url 'result_detail' result.pk %}">
+                <strong>{{ result.get_analysis_type_display }}</strong>
+                <span class="d-block text-body-secondary">{{ result.get_mode_display }} · {{ result.created_at|date:"d.m.Y H:i" }}</span>
+                <span class="text-break">{{ result.display_summary|truncatechars:150 }}</span>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-body-secondary">По выбранным фильтрам результатов нет.</p>
+{% endif %}
+{% endblock %}

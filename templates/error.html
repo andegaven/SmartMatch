@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · SmartMatch{% endblock %}
+{% block content %}
+<h1 class="h2">{{ heading }}</h1>
+{% if description %}<p>{{ description }}</p>{% endif %}
+<a href="{% url 'workspace' %}">На главную</a>
+{% endblock %}

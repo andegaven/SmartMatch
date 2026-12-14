@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · SmartMatch{% endblock %}
+{% block content %}
+<section class="card p-4 mx-auto col-md-8 col-lg-6">
+    <h1 class="h3 mb-4">Регистрация</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include "fields.html" %}
+        <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+    </form>
+</section>
+{% endblock %}
